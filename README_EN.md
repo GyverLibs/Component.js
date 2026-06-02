@@ -83,28 +83,28 @@ Parameters for config`cfg`with which`make`/`update`:
 Static methods`EL`:
 
 ```js
-// Создать элемент
+// Create an element
 EL.make(tag, cfg = {}, svg = false)
 
-// Обновить элемент
+// Update the element
 EL.update(el, cfg);
 
-// Подключить к родителю, null - отключить. beforeIndex - индекс child у родителя, перед которым вставить
+// Connect to the parent, null - disconnect. beforeIndex is the child index of the parent, before which insert
 EL.mount(el, parent, beforeIndex = null);
 
-// Заменить ребёнка old на нового el, old удалить, у el запустить монтаж с вызовом обработчиков. Вернёт el
+// Replace the child old with a new el, old remove, have el start editing with call handlers. Return el.
 EL.replace(old, el, keepContext = true);
 
-// Удалить всех детей
+// Remove all children
 EL.clear(el, recursive = true);
 
-// Удалить элемент
+// Remove the element
 EL.remove(el, recursive = true);
 
-// Добавить функцию отписки или массив функций, будут вызваны при удалении элемента
+// Add an unsubscribe function or an array of functions that will be called when the item is removed
 EL.register(el, unsub);
 
-// двигать по DOM дереву (1, -1)
+// move on a DOM tree (1, -1)
 EL.move(el, dir);
 ```
 
@@ -129,16 +129,16 @@ EL.move(el, dir);
 ```js
 constructor(init = {});
 
-// добавить состояния
+// state
 addStates(obj);
 
-// имеет состояние
+// condition
 hasState(name);
 
-// подключить состояние
+// plug in
 bind(name, map = (e) => e.value);
 
-// подписаться, функция вида fn(name, val)
+// Subscribe, function of the form fn(name, val)
 subscribe(name, fn);
 ```
 
@@ -146,7 +146,7 @@ Reactive behavior needs to be created`State`with parameters like:
 
 ```js
 let state = new State({foo: 1});
-let state2 = useState({foo: 1});    // React-стиль
+let state2 = useState({foo: 1});    // React-style
 ```
 
 > [!WARNING]
@@ -168,7 +168,7 @@ EL.make('button', {
     parent: document.body,
     text: state.bind('count'),
     onclick: () => {
-        state.count += 1;   // будет менять text
+        state.count += 1;   // will change the text
     },
 });
 ```
@@ -182,7 +182,7 @@ EL.make('button', {
     parent: document.body,
     text: state.bind('count', e => 'Count: ' + e.value),
     onclick: () => {
-        state.count += 1;   // будет менять text
+        state.count += 1;   // will change the text
     },
 });
 ```
@@ -201,8 +201,8 @@ EL.make('button', {
     ]
 });
 
-state.count = 10;       // изменит текст на 'Count: 10'
-state.name = 'hello';   // изменит текст на 'Name: hello'
+state.count = 10;       // Change the text to 'Count: 10 -
+state.name = 'hello';   // Change the lyrics to 'Name: hello'
 ```
 
 States are supported wherever indicated in the list of parameters above, that is, classes and styles are also:
@@ -214,7 +214,7 @@ EL.make('button', {
     parent: document.body,
     // class: state.bind('foo'),
     class: {
-        // Для удобного задания дефолтных значений в объекте можно прописать их в параметр _raw
+        // For a convenient setting of default values in the object, you can prescribe them in the  raw parameter
         _raw: 'my-button my-class',
         foo: state.bind('foo'), // bool
         bar: state.bind('bar'), // bool
@@ -274,7 +274,7 @@ Toolkit for creating SVG components:
 SVG.make(tag, cfg);
 SVG.update(el, cfg);
 
-// вернёт конфиг
+// return the config.
 SVG.svg(attrs, cfg);
 SVG.rect(x, y, w, h, rx, ry, attrs, cfg);
 SVG.circle(x, y, r, attrs, cfg);
@@ -284,7 +284,7 @@ SVG.polygon(points, attrs, cfg);
 SVG.path(d, attrs, cfg);
 SVG.text(text, x, y, attrs, cfg);
 
-// создаст и вернёт элемент
+// Create and return the element
 SVG.make_svg(attrs, cfg);
 SVG.make_rect(x, y, w, h, rx, ry, attrs, cfg);
 SVG.make_circle(x, y, r, attrs, cfg);
@@ -297,54 +297,54 @@ SVG.make_text(text, x, y, attrs, cfg);
 
 ## Others.
 ```js
-// Добавить стили уникально. Без ID будет вычислен хэш
+// Adding styles is unique. Without ID, the hash will be calculated.
 function addCSS(css, id = null);
 
-// Удалить стили. Без ID будет вычислен хэш
+// Remove styles. Without ID, the hash will be calculated.
 function removeCSS(css, id = null);
 
-// Создать теневой элемент от указанного тега/Node host, дети подключатся к нему в shadowRoot, стили запишутся в $style
+// Create a shadow element from the specified tag / Node host, children will connect to it in shadowRoot, styles will be recorded in $style
 function makeShadow(host, cfg = {}, css = '');
 
-// Определить глобальный шаблон, fn - функция, возвращающая cfg-конфиг
+// Determine the global template, fn is the function that returns the cfg configuration
 function setTemplate(name, tag, fn);
 
-// Вызвать шаблон
+// Call for a template
 function useTemplate(name, ...args);
 ```
 
 ## Examples
 ### Minimum example
 ```js
-let div1 = EL.make('div', {     // создать div
-    parent: document.body,      // прикрепить к body
-    text: 'hello 1',            // вывести текст
-    class: 'card bordered',     // класс строкой
-    style: 'color: red',        // стиль строкой
+let div1 = EL.make('div', {     // create a div
+    parent: document.body,      // attach
+    text: 'hello 1',            // text
+    class: 'card bordered',     // line
+    style: 'color: red',        // lineage
 });
 
-// стили и классы можно задавать объектом
+// Styles and classes can be defined by the object
 
-let div2 = EL.make('div', {     // создать div
-    text: 'hello 2',            // вывести текст
-    class: {                    // класс объектом + условно
+let div2 = EL.make('div', {     // create a div
+    text: 'hello 2',            // text
+    class: {                    // class object + conditionally
         card: true,
         bordered: false,
     },
-    style: {                    // стиль объектом
+    style: {                    // object
         color: 'green',
         'font-size': '20px',
     }
 });
 
-// можно прикрепить вручную
+// can be attached manually
 div2.mount(document.body);
 ```
 
 ### Updates
 ```js
-// (переменные div1 и div2 из прошлого примера)
-// через 1 сек поменять текст, стиль и убрать класс bordered
+// (div1 and div2 from the previous example)
+// After 1 second, change the text, style and remove the class bordered
 
 setTimeout(() => {
     div1.update({
@@ -358,7 +358,7 @@ setTimeout(() => {
     });
 }, 1000);
 
-// можно очистить/перезаписать стили и классы через _r
+// You can clean/rewrite styles and classes through  r.
 
 setTimeout(() => {
     div2.update({
@@ -373,15 +373,15 @@ setTimeout(() => {
 EL.make('div', {
     parent: document.body,
     class: 'card',
-    child: [             // может быть массивом
+    child: [             // may be massive
         {
             tag: 'span',
             text: 'hello 1',
         },
         {
-            // без указания тега будет div
+            // tagless will be div
             class: 'card',
-            child: {     // может быть объектом (1 элемент)
+            child: {     // It can be an object (1 element)
                 tag: 'span',
                 text: 'hello 2',
             }
@@ -389,16 +389,16 @@ EL.make('div', {
     ]
 });
 
-// трюки
+// trickery
 
 EL.make('div', {
     parent: document.body,
     class: 'card',
     child: [
-        {},                     // валидно, пустой div
-        null,                   // валидно, ничего не добавится
-        undefined,              // валидно, ничего не добавится
-        true && {               // можно добавлять детей по условию
+        {},                     // valid, empty div
+        null,                   // Well, there's nothing to add.
+        undefined,              // Well, there's nothing to add.
+        true && {               // You can add children under the condition
             tag: 'span',
             text: 'hello 1',
         }
@@ -413,21 +413,21 @@ EL.make('button', {
     text: 'press me',
     class: 'btn',
 
-    // обработчик клика. Можно писать onclick и onClick
+    // Click handler. You can write onclick and onclick.
     onClick: (e) => {
         console.log('click!', e, e.el, e.ctx);
         // e - Event
-        // e.el - сам элемент (кнопка)
-        // e.ctx - контекст (о нём ниже)
+        // e.el - the element itself (button)
+        // e.ctx - context (described below)
     },
 
-    // можно добавлять options для событий, обработчик указывается в handler
+    // You can add options for events, the handler is specified in handler
     onmousedown: {
         handler: () => console.log('press'),
         once: true
     },
 
-    // можно подключить ещё вот так
+    // You can plug it in like this.
     events: {
         mousemove: () => { },
 
@@ -441,7 +441,7 @@ EL.make('button', {
 
 ### The Life Cycle and Its Processors
 ```js
-// кнопка меняет счётчик, после 5 кликов кнопка удаляется
+// the button changes the counter, after 5 clicks the button is removed
 
 let count = 0;
 
@@ -454,26 +454,26 @@ EL.make('button', {
         if (++count == 5) e.el.remove();
     },
     onMount: () => {
-        console.log('div mount');     // вызовется после добавления в body
+        console.log('div mount');     // Called after adding to the body
     },
     onRender: () => {
-        console.log('div render');    // вызовется после фактического рендера
+        console.log('div render');    // will be called after the actual rendering
     },
     onUpdate: () => {
-        console.log('div update');    // вызовется после обновления параметров
+        console.log('div update');    // call after updating the parameters
     },
     onDestroy: () => {
-        console.log('div destroy');   // вызовется после удаления
+        console.log('div destroy');   // call up after removal
     },
 });
 ```
 
 ### States and reactivity
 ```js
-// создаём стейт
+// state
 let state = new State({ count: 0, name: 'Alex' });
 
-// пример 1 (без стейта)
+// Example 1 (without state)
 EL.make('button', {
     parent: document.body,
     class: 'btn',
@@ -481,27 +481,27 @@ EL.make('button', {
     onclick: (e) => e.el.update({ text: Number(e.el.textContent) + 1 }),
 });
 
-// пример 2
+// example
 EL.make('button', {
     parent: document.body,
     class: 'btn',
-    text: state.bind('count'),  // привязываем к count
+    text: state.bind('count'),  // count
     onclick: () => {
-        state.count += 1;       // будет менять text
+        state.count += 1;       // will change the text
     },
 });
 
-// пример 3
+// example
 EL.make('button', {
     parent: document.body,
     class: 'btn',
-    text: state.bind('count', e => 'Count: ' + e.value),    // кастомный вывод
+    text: state.bind('count', e => 'Count: ' + e.value),    // customization
     onclick: () => {
-        state.count += 1;       // будет менять text
+        state.count += 1;       // will change the text
     },
 });
 
-// пример 4
+// example
 EL.make('div', {
     parent: document.body,
     class: 'card',
@@ -510,12 +510,12 @@ EL.make('div', {
             tag: 'input',
             type: 'text',
             size: 10,
-            value: state.name,      // значение по умолчанию
-            oninput: e => state.name = e.el.value,  // меняем
+            value: state.name,      // default
+            oninput: e => state.name = e.el.value,  // changeable
         },
         {
             tag: 'span',
-            text: state.bind('name'),   // и меняется тут
+            text: state.bind('name'),   // It changes here.
         }
     ]
 });
@@ -523,27 +523,27 @@ EL.make('div', {
 
 ### Context and export
 ```js
-let obj = {};   // контекст
-let arr = [];   // массив
+let obj = {};   // context
+let arr = [];   // stratum
 
-EL.make('div', {            // создать div
-    push: arr,              // добавить div в массив (переменная arr выше)
-    ctx: obj,               // контекст для $ и обработчиков (переменная obj выше)
-    $: 'myDiv',             // создать $myDiv в контексте
-    parent: document.body,  // прикрепить к body
-    child: [             // добавить вложенные
+EL.make('div', {            // create a div
+    push: arr,              // add div to the array (the arr variable above)
+    ctx: obj,               // context for $ and handlers (variable obj above)
+    $: 'myDiv',             // Create $myDiv in context
+    parent: document.body,  // attach
+    child: [             // add
         {
-            tag: 'span',        // элемент span
-            $: 'mySpan',        // контекст прокидывается в детей, создать $mySpan
-            text: 'text',       // с текстом 'text'
+            tag: 'span',        // span
+            $: 'mySpan',        // Context throws into children, create $mySpan
+            text: 'text',       // texted
         },
         {
             tag: 'button',
             class: 'btn',
             text: 'say hello',
             onclick: (e) => {
-                // e.ctx - контекст
-                // обновим текст и цвет mySpan
+                // e.ctx - context
+                // Update the text and color mySpan
                 e.ctx.$mySpan.update({
                     text: 'hello!',
                     style: 'color: red',
@@ -555,7 +555,7 @@ EL.make('div', {            // создать div
             class: 'btn',
             text: 'remove',
             onclick: (e) => {
-                e.ctx.$myDiv.remove();    // удалить весь контейнер div
+                e.ctx.$myDiv.remove();    // remove all div containers
             },
         },
     ],
@@ -564,16 +564,16 @@ EL.make('div', {            // создать div
 console.log(obj);   // {$myDiv: div.card, $mySpan: span, $counter: span}
 console.log(arr);   // [div.card]
 
-// добавим поле для счётчика. Используется контекст родителя
+// We'll add a counter field. Parent context is used
 obj.$myDiv.update({
     child: {
         tag: 'span',
-        $: 'counter',   // создать $counter в obj
+        $: 'counter',   // Create a $counter in obj
         text: 0,
     }
 });
 
-// будем менять счётчик по таймеру
+// We'll change the timer counter.
 let count = 0;
 setInterval(() => {
     obj.$counter.update({
@@ -581,7 +581,7 @@ setInterval(() => {
     });
 }, 1000);
 
-// через 3 сек заменим mySpan на новую кнопку и сохраним в контексте
+// After 3 seconds, replace mySpan with a new button and save it in context.
 setTimeout(() => {
     obj.$mySpan = EL.replace(obj.$mySpan, EL.make('button', {
         class: 'btn',
@@ -593,7 +593,7 @@ setTimeout(() => {
 ### Animations.
 ```js
 EL.make('div', {
-    // анимируем и удаляем после завершения
+    // Animate and delete after completion
     parent: document.body,
     style: { width: '50px', height: '50px', backgroundColor: 'orange' },
     transition: {
@@ -607,7 +607,7 @@ EL.make('div', {
 
 ### Patterns of components
 ```js
-// через глобальный шаблон EL
+// through the global EL template
 setTemplate('userCard', 'div', (name, lastname, birthdate) => ({
     class: 'card',
     child: [
@@ -619,7 +619,7 @@ setTemplate('userCard', 'div', (name, lastname, birthdate) => ({
 useTemplate('userCard', 'Alice', 'Smith', '1995-06-12').mount(document.body);
 useTemplate('userCard', 'Bob', 'Johnson', '1990-01-01').mount(document.body);
 
-// вручную + родитель
+// manually + parent
 const myTemplate = (name, lastname, birthdate, parent) => (EL.make('div', {
     class: 'card',
     parent,
@@ -632,7 +632,7 @@ const myTemplate = (name, lastname, birthdate, parent) => (EL.make('div', {
 myTemplate('Alice', 'Smith', '1995-06-12', document.body);
 myTemplate('Bob', 'Johnson', '1990-01-01', document.body);
 
-// фабрика конфигурации
+// configuration factory
 
 const myButton = (text, color) => ({
     tag: 'button',
@@ -656,7 +656,7 @@ EL.make('div', {
 
 ### Shadow DOM
 ```js
-// элемент со своими изолированными стилями
+// element with its own isolated styles
 
 makeShadow('div', {
     parent: document.body,
@@ -681,7 +681,7 @@ SVG.make_svg({ width: 200, height: 200 }, {
     parent: document.body,
     style: 'border: 1px solid #ccc',
     child: [
-        // вручную
+        // manually
         {
             tag: 'rect',
             attrs: {
@@ -693,10 +693,10 @@ SVG.make_svg({ width: 200, height: 200 }, {
             }
         },
 
-        // внешний
+        // external
         circ,
 
-        // билдеры
+        // builder
         SVG.rect(10, 10, 50, 50, 5, 5, { fill: 'blue' }),
         SVG.line(0, 0, 200, 200, { stroke: 'black', 'stroke-width': 2 })
     ],
@@ -704,7 +704,7 @@ SVG.make_svg({ width: 200, height: 200 }, {
 
 EL.make('hr', { parent: document.body });
 
-// двигаем кружок
+// circle
 setInterval(() => {
     circ.update({ attrs: { cx: Math.random() * 200, cy: Math.random() * 200 } })
 }, 300);
