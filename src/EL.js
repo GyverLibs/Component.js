@@ -203,8 +203,16 @@ const PARAM_UPD = {
         EL.register(el, val);
     },
     /// #endif
-    $(el, val) {
-        if (el.ctx) el.ctx['$' + val] = el;
+    $(el, val, p = '$') {
+        if (el.ctx) el.ctx[p + val] = el;
+    },
+    ref(el, val) {
+        if (is.func(val)) {
+            if (el.ctx) val.call(el.ctx, el);
+            else val(el);
+        } else if (is.str(val)) {
+            PARAM_UPD.$(el, val, '');
+        }
     },
     push(el, val) {
         val.push(el);
@@ -355,7 +363,7 @@ function _update(el, param, val) {
     if (param.startsWith('on')) {
         val = { [param.slice(2).toLowerCase()]: val };
         param = 'events';
-    } else {
+    } else if (param != 'ref') {
         /// #if !NO_STATE
         val = _makeVal(el, param, null, val);
         /// #endif

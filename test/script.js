@@ -186,6 +186,7 @@ function test4() {
 function test5() {
     let obj = {};   // контекст
     let arr = [];   // массив
+    let button;     // переменная
 
     EL.make('div', {            // создать div
         push: arr,              // добавить div в массив (переменная arr выше)
@@ -202,6 +203,7 @@ function test5() {
                 tag: 'button',
                 class: 'btn',
                 text: 'say hello',
+                ref: el => button = el, // положить в переменную
                 onclick: (e) => {
                     // e.ctx - контекст
                     // обновим текст и цвет mySpan
@@ -222,8 +224,9 @@ function test5() {
         ],
     });
 
-    console.log(obj);   // {$myDiv: div.card, $mySpan: span, $counter: span}
-    console.log(arr);   // [div.card]
+    console.log(obj);    // {$myDiv: div.card, $mySpan: span, $counter: span}
+    console.log(arr);    // [div.card]
+    console.log(button); // [button]
 
     // добавим поле для счётчика. Используется контекст родителя
     obj.$myDiv.update({

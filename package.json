@@ -1,6 +1,6 @@
 {
   "name": "@alexgyver/component",
-  "version": "2.1.4",
+  "version": "2.1.5",
   "description": "Simple reactive HTML&SVG element builder",
   "main": "./Component.min.js",
   "module": "./Component.min.js",
