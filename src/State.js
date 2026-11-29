@@ -2,6 +2,7 @@ export class State {
     constructor(init = {}) {
         this._data = {};
         this._subs = new Map();
+        this._missing = new Set();
         this.addStates(init);
     }
 
@@ -15,7 +16,8 @@ export class State {
             Object.defineProperty(this, name, {
                 get: () => this._data[name],
                 set: (value) => {
-                    if (Object.is(this._data[name], value)) return;
+                    const missing = this._missing.delete(name);
+                    if (!missing && Object.is(this._data[name], value)) return;
                     this._data[name] = value;
                     const subs = this._subs.get(name);
                     if (subs) subs.forEach(fn => fn(name, value));
@@ -31,6 +33,10 @@ export class State {
 
     // подключить состояние
     bind(name, map = (e) => e.value) {
+        if (!this.hasState(name)) {
+            this._missing.add(name);
+            this.addStates({ [name]: undefined });
+        }
         return { _state: this, name, map };
     }
 

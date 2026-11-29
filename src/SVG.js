@@ -1,4 +1,4 @@
-import { EL } from "./EL";
+import { EL } from "./EL.js";
 
 export class SVG {
     static svg = (attrs = {}, cfg = {}) => ({ tag: 'svg', ...cfg, attrs });

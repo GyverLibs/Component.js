@@ -14,7 +14,7 @@ export class EL {
             ? document.createElementNS("http://www.w3.org/2000/svg", tag || 'svg')
             : document.createElement(tag || 'div');
 
-        /// #if !NO_LIFE
+        /// #if typeof NO_LIFE === 'undefined' || !NO_LIFE
         Object.assign(el, EL_METHODS);
 
         CALLBACKS.forEach(fn => {
@@ -43,7 +43,7 @@ export class EL {
 
         EL.mount(el, cfg.parent, cfg.insertBefore);
 
-        /// #if !NO_LIFE
+        /// #if typeof NO_LIFE === 'undefined' || !NO_LIFE
         _call(el, el._onUpdate);
         /// #endif
 
@@ -57,12 +57,12 @@ export class EL {
         if (el) {
             if (parent === null) {
                 el.parentNode?.removeChild(el);
-                /// #if !NO_LIFE
+                /// #if typeof NO_LIFE === 'undefined' || !NO_LIFE
                 el._mounted = el._rendered = false;
                 /// #endif
             } else if (parent && parent != el.parentNode) {
                 parent.insertBefore(el, parent.children[beforeIndex] ?? null);
-                /// #if !NO_LIFE
+                /// #if typeof NO_LIFE === 'undefined' || !NO_LIFE
                 _watchMount(el);
                 /// #endif
             }
@@ -73,7 +73,7 @@ export class EL {
     static clear(el, recursive = true) {
         if (el) {
             while (el.firstChild) {
-                /// #if !NO_LIFE
+                /// #if typeof NO_LIFE === 'undefined' || !NO_LIFE
                 if (recursive) EL.clear(el.firstChild, true);
                 /// #endif
                 EL.remove(el.firstChild, false);
@@ -84,7 +84,7 @@ export class EL {
     // Удалить элемент
     static remove(el, recursive = true) {
         if (el) {
-            /// #if !NO_LIFE
+            /// #if typeof NO_LIFE === 'undefined' || !NO_LIFE
             if (recursive) EL.clear(el, true);
             _release(el);
             if (el._unsub) {
@@ -116,7 +116,7 @@ export class EL {
         }
     }
 
-    /// #if !NO_LIFE
+    /// #if typeof NO_LIFE === 'undefined' || !NO_LIFE
 
     // Заменить ребёнка old на нового el, old удалить, у el запустить монтаж с вызовом обработчиков. Вернёт el
     static replace(old, el, keepContext = true) {
@@ -142,7 +142,7 @@ export class EL {
 
 //#region ## private
 
-/// #if !NO_LIFE
+/// #if typeof NO_LIFE === 'undefined' || !NO_LIFE
 const EL_METHODS = {};
 ['update', 'mount', 'clear', 'remove', 'move'].forEach(k => {
     EL_METHODS[k] = function (...a) { return EL[k](this, ...a); }
@@ -151,12 +151,12 @@ const CALLBACKS = ['onMount', 'onRender', 'onUpdate', 'onResize', 'onDestroy'];
 /// #endif
 
 const SKIP_PARAM = new Set(['tag', 'get', 'context', 'ctx', 'svg', 'parent', 'insertBefore',
-    /// #if !NO_LIFE
+    /// #if typeof NO_LIFE === 'undefined' || !NO_LIFE
     ...CALLBACKS
     /// #endif
 ]);
 
-/// #if !NO_LIFE
+/// #if typeof NO_LIFE === 'undefined' || !NO_LIFE
 function _release(el) {
     if (el._events) {
         Object.values(el._events).forEach(({ ev, fn, opts }) => el.removeEventListener(ev, fn, opts));
@@ -198,7 +198,7 @@ const PARAM_ALIAS = {
 };
 
 const PARAM_UPD = {
-    /// #if !NO_LIFE
+    /// #if typeof NO_LIFE === 'undefined' || !NO_LIFE
     register(el, val) {
         EL.register(el, val);
     },
@@ -226,6 +226,7 @@ const PARAM_UPD = {
     props(el, val) {
         for (let p in val) {
             let v = _makeVal(el, p, null, val[p]);
+            if (v === SKIP_UPDATE) continue;
             el[p] = (
                 ['min', 'max', 'step', 'selectedIndex'].includes(p)
                 || (p == 'value' && ['number', 'range'].includes(el.type)))
@@ -253,7 +254,7 @@ const PARAM_UPD = {
             }
 
             const fn = (evt) => h.call(el.ctx, Object.assign(evt, { el, ctx: el.ctx }));
-            /// #if !NO_LIFE
+            /// #if typeof NO_LIFE === 'undefined' || !NO_LIFE
             if (!opts.once) {
                 const old = (el._events ??= {})[ev];
                 if (old) el.removeEventListener(ev, old.fn, old.opts);
@@ -264,7 +265,7 @@ const PARAM_UPD = {
         }
     },
     events_r(el, val) {
-        /// #if !NO_LIFE
+        /// #if typeof NO_LIFE === 'undefined' || !NO_LIFE
         _release(el);
         /// #endif
         PARAM_UPD.events(el, val);
@@ -304,6 +305,7 @@ const PARAM_UPD = {
 function _applyP(param, el, val, set, del) {
     for (let p in val) {
         let v = _makeVal(el, param, p, val[p]);
+        if (v === SKIP_UPDATE) continue;
         (v == null) ? del(p) : set(p, String(v));
     }
 }
@@ -313,8 +315,12 @@ function _applyObj(param, el, val, raw, add) {
         raw(val);
     } else {
         for (let k in val) {
-            if (k == '_raw') raw(val[k]);
-            else add(k, _makeVal(el, param, k, val[k]));
+            if (k == '_raw') {
+                raw(val[k]);
+            } else {
+                const v = _makeVal(el, param, k, val[k]);
+                if (v !== SKIP_UPDATE) add(k, v);
+            }
         }
     }
 }
@@ -328,8 +334,10 @@ function _addChild(el, obj) {
     else if (is.obj(obj)) EL.make(null, { ctx: el.ctx, ...obj, parent: el }, el instanceof SVGElement);
 }
 
+const SKIP_UPDATE = Symbol('_skip_');
+
 function _makeVal(el, param, sub, val) {
-    /// #if !NO_STATE
+    /// #if typeof NO_STATE === 'undefined' || !NO_STATE
     if (is.func(val)) {
         return _call(el, val);
     }
@@ -348,7 +356,9 @@ function _makeVal(el, param, sub, val) {
         let old = (el._states ??= {})[key];
         if (old) old();
         el._states[key] = val._state.subscribe(val.name, fn);
-        return val.map({ el, ctx: el.ctx, name: val.name, value: val._state[val.name] });
+        return val._state._missing.has(val.name)
+            ? SKIP_UPDATE
+            : val.map({ el, ctx: el.ctx, name: val.name, value: val._state[val.name] });
     }
     /// #endif
 
@@ -364,8 +374,9 @@ function _update(el, param, val) {
         val = { [param.slice(2).toLowerCase()]: val };
         param = 'events';
     } else if (param != 'ref') {
-        /// #if !NO_STATE
+        /// #if typeof NO_STATE === 'undefined' || !NO_STATE
         val = _makeVal(el, param, null, val);
+        if (val === SKIP_UPDATE) return;
         /// #endif
     }
 

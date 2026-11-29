@@ -1,22 +1,22 @@
-import { EL } from "./EL";
+import { EL } from "./EL.js";
 export { EL };
 
-/// #if !NO_SVG
-import { SVG } from "./SVG";
+/// #if typeof NO_SVG === 'undefined' || !NO_SVG
+import { SVG } from "./SVG.js";
 export { SVG };
 /// #endif
 
-/// #if !NO_STYLE
-import { addCSS, removeCSS } from "./Style";
+/// #if typeof NO_STYLE === 'undefined' || !NO_STYLE
+import { addCSS, removeCSS } from "./Style.js";
 export { addCSS, removeCSS };
 /// #endif
 
-/// #if !NO_STATE
-import { State, useState } from "./State";
+/// #if typeof NO_STATE === 'undefined' || !NO_STATE
+import { State, useState } from "./State.js";
 export { State, useState };
 /// #endif
 
-/// #if !NO_SHADOW
+/// #if typeof NO_SHADOW === 'undefined' || !NO_SHADOW
 
 // Создать теневой элемент от указанного тега/Node host, дети подключатся к нему в shadowRoot, стили запишутся в $style
 export function makeShadow(host, cfg = {}, css = '') {
@@ -36,7 +36,7 @@ export function makeShadow(host, cfg = {}, css = '') {
 
 /// #endif
 
-/// #if !NO_TEMPLATE
+/// #if typeof NO_TEMPLATE === 'undefined' || !NO_TEMPLATE
 
 // Определить глобальный шаблон, fn - функция, возвращающая cfg-конфиг
 export function setTemplate(name, tag, fn) {

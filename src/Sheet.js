@@ -1,4 +1,4 @@
-import { EL } from "./EL";
+import { EL } from "./EL.js";
 
 //#region Sheet
 export class Sheet {
