@@ -61,7 +61,7 @@ export class EL {
                 el._mounted = el._rendered = false;
                 /// #endif
             } else if (parent && parent != el.parentNode) {
-                parent.insertBefore(el, parent.children[beforeIndex] ?? null);
+                parent.insertBefore(el, beforeIndex == null ? null : parent.children[beforeIndex] ?? null);
                 /// #if typeof NO_LIFE === 'undefined' || !NO_LIFE
                 _watchMount(el);
                 /// #endif

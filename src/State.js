@@ -21,6 +21,7 @@ export class State {
                     this._data[name] = value;
                     const subs = this._subs.get(name);
                     if (subs) subs.forEach(fn => fn(name, value));
+                    this._subs.get(null)?.forEach(fn => fn(name, value));
                 }
             });
         }
@@ -40,11 +41,17 @@ export class State {
         return { _state: this, name, map };
     }
 
-    // подписаться, функция вида fn(name, val)
+    // подписаться, функция вида fn(name, val). name = null - подписаться на все
     subscribe(name, fn) {
         if (!this._subs.has(name)) this._subs.set(name, new Set());
-        this._subs.get(name).add(fn);
-        return () => this._subs.get(name).delete(fn);
+        const subs = this._subs.get(name);
+        subs.add(fn);
+        return () => subs.delete(fn);
+    }
+
+    // получить снимок всех или выбранных значений
+    getValues(names = Object.keys(this._data)) {
+        return Object.fromEntries(names.map(name => [name, this._data[name]]));
     }
 }
 
