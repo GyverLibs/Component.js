@@ -37,7 +37,7 @@ export class EL {
     static update(el, cfg) {
         if (!is.node(el) || !is.obj(cfg)) return el;
 
-        el.ctx = cfg.ctx ?? cfg.context ?? el.ctx;
+        el.ctx = cfg.ctx ?? cfg.context ?? el.ctx ?? {};
 
         for (let [param, val] of Object.entries(cfg)) _update(el, param, val);
 
@@ -124,7 +124,7 @@ export class EL {
             old.parentNode?.replaceChild(el, old);
             if (el) {
                 _watchMount(el);
-                if (keepContext) el.ctx = old?.ctx;
+                if (keepContext) el.ctx = old.ctx ?? el.ctx ?? {};
             }
             EL.remove(old);
         }
@@ -204,15 +204,11 @@ const PARAM_UPD = {
     },
     /// #endif
     $(el, val, p = '$') {
-        if (el.ctx) el.ctx[p + val] = el;
+        el.ctx[p + val] = el;
     },
     ref(el, val) {
-        if (is.func(val)) {
-            if (el.ctx) val.call(el.ctx, el);
-            else val(el);
-        } else if (is.str(val)) {
-            PARAM_UPD.$(el, val, '');
-        }
+        if (is.func(val)) val.call(el.ctx, el);
+        else if (is.str(val)) PARAM_UPD.$(el, val, '');
     },
     push(el, val) {
         val.push(el);
