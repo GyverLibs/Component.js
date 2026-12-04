@@ -249,7 +249,7 @@ const PARAM_UPD = {
                 if (!h) continue;
             }
 
-            const fn = (evt) => h.call(el.ctx, Object.assign(evt, { el, ctx: el.ctx }));
+            const fn = event => h.call(el.ctx, { el, ctx: el.ctx, event });
             /// #if typeof NO_LIFE === 'undefined' || !NO_LIFE
             if (!opts.once) {
                 const old = (el._events ??= {})[ev];

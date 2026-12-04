@@ -124,10 +124,10 @@ function test3() {
 
         // обработчик клика
         onClick: (e) => {
-            console.log('click!', e, e.el, e.ctx);
-            // e - Event
+            console.log('click!', e.el, e.ctx, e.event);
             // e.el - сам элемент (кнопка)
             // e.ctx - контекст (о нём ниже)
+            // e.event - Event
         },
 
         // можно добавлять options для событий, обработчик указывается в handler
