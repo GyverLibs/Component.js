@@ -8,11 +8,16 @@ export class EL {
 
     // Создать элемент
     static make(tag, cfg = {}, svg = false) {
-        tag ||= cfg.tag;
+        if (is.obj(tag)) {
+            cfg = tag;
+            tag = '';
+        }
 
-        let el = (tag == 'svg' || cfg.svg || svg)
-            ? document.createElementNS("http://www.w3.org/2000/svg", tag || 'svg')
-            : document.createElement(tag || 'div');
+        tag = cfg.tag || tag;
+        svg = tag === 'svg' || cfg.svg || svg;
+        tag ||= svg ? 'svg' : 'div';
+
+        let el = svg ? document.createElementNS('http://www.w3.org/2000/svg', tag) : document.createElement(tag);
 
         /// #if typeof NO_LIFE === 'undefined' || !NO_LIFE
         Object.assign(el, EL_METHODS);
@@ -222,12 +227,13 @@ const PARAM_UPD = {
     props(el, val) {
         for (let p in val) {
             let v = _makeVal(el, p, null, val[p]);
-            if (v === SKIP_UPDATE) continue;
-            el[p] = (
-                ['min', 'max', 'step', 'selectedIndex'].includes(p)
-                || (p == 'value' && ['number', 'range'].includes(el.type)))
-                ? (v == null || v === '' ? '' : String(v).replace(',', '.').replace(/^(-?)0+(?=\d)/, '$1'))
-                : (v ?? '');
+            if (v !== SKIP_UPDATE) el[p] = v;
+            // if (v === SKIP_UPDATE) continue;
+            // el[p] = (
+            //     ['min', 'max', 'step', 'selectedIndex'].includes(p)
+            //     || (p == 'value' && ['number', 'range'].includes(el.type)))
+            //     ? (v == null || v === '' ? '' : String(v).replace(',', '.').replace(/^(-?)0+(?=\d)/, '$1'))
+            //     : (v ?? '');
         }
     },
     transition(el, val) {
