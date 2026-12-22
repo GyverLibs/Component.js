@@ -6,25 +6,28 @@ export class State {
         this.addStates(init);
     }
 
+    // добавить состояниe
+    addState(name, value) {
+        if (name in this || name in this._data) return;
+
+        this._data[name] = value;
+
+        Object.defineProperty(this, name, {
+            get: () => this._data[name],
+            set: (value) => {
+                const missing = this._missing.delete(name);
+                if (!missing && Object.is(this._data[name], value)) return;
+                this._data[name] = value;
+                const subs = this._subs.get(name);
+                if (subs) subs.forEach(fn => fn(name, value));
+                this._subs.get(null)?.forEach(fn => fn(name, value));
+            }
+        });
+    }
+
     // добавить состояния
     addStates(obj) {
-        for (const name in obj) {
-            if (name in this || name in this._data) continue;
-
-            this._data[name] = obj[name];
-
-            Object.defineProperty(this, name, {
-                get: () => this._data[name],
-                set: (value) => {
-                    const missing = this._missing.delete(name);
-                    if (!missing && Object.is(this._data[name], value)) return;
-                    this._data[name] = value;
-                    const subs = this._subs.get(name);
-                    if (subs) subs.forEach(fn => fn(name, value));
-                    this._subs.get(null)?.forEach(fn => fn(name, value));
-                }
-            });
-        }
+        for (const name in obj) this.addState(name, obj[name]);
     }
 
     // имеет состояние
@@ -38,11 +41,16 @@ export class State {
             this._missing.add(name);
             this.addStates({ [name]: undefined });
         }
-        return { _state: this, name, map };
+        return { _state: this, name, map, get: () => this[name], set: (value) => this[name] = value };
     }
 
-    // подписаться, функция вида fn(name, val). name = null - подписаться на все
+    // подписаться, функция вида fn(name/array, val). name = null - подписаться на все
     subscribe(name, fn) {
+        if (Array.isArray(name)) {
+            const unsubs = name.map(n => this.subscribe(n, fn));
+            return () => unsubs.forEach(unsub => unsub());
+        }
+
         if (!this._subs.has(name)) this._subs.set(name, new Set());
         const subs = this._subs.get(name);
         subs.add(fn);

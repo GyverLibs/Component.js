@@ -4,7 +4,7 @@ export class EL {
         this.$root = EL.make(tag, { ...cfg, ctx: this }, svg);
     }
 
-    //#region ## make
+    // MARK: make
 
     // Создать элемент
     static make(tag, cfg = {}, svg = false) {
@@ -36,7 +36,7 @@ export class EL {
         return EL.update(el, cfg);
     }
 
-    //#region ## update
+    // MARK: update
 
     // Обновить элемент
     static update(el, cfg) {
@@ -55,7 +55,7 @@ export class EL {
         return el;
     }
 
-    //#region ## lifecycle
+    // MARK: lifecycle
 
     // Подключить к родителю, null - отключить. beforeIndex - индекс child у родителя, перед которым вставить
     static mount(el, parent, beforeIndex = null) {
@@ -145,7 +145,17 @@ export class EL {
     /// #endif
 }
 
-//#region ## private
+// MARK: node
+export function node(tag, ...args) {
+    const node = typeof tag === 'string'
+        ? { tag, ...args.shift() }
+        : { ...tag };
+
+    if (args.length) node.child = args;
+    return node;
+}
+
+// MARK: private
 
 /// #if typeof NO_LIFE === 'undefined' || !NO_LIFE
 const EL_METHODS = {};

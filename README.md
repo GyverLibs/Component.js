@@ -104,6 +104,11 @@ EL.register(el, unsub);
 
 // двигать по DOM дереву (1, -1)
 EL.move(el, dir);
+
+// формирует конфиг без создания элемента
+// node(tag, config, childs...)
+// node(config, childs...)
+function node(tag, ...args);
 ```
 
 > [!NOTE]
@@ -127,6 +132,9 @@ EL.move(el, dir);
 ```js
 constructor(init = {});
 
+// добавить состояние
+addState(name, value);
+
 // добавить состояния
 addStates(obj);
 
@@ -136,7 +144,7 @@ hasState(name);
 // подключить состояние
 bind(name, map = (e) => e.value);
 
-// подписаться, функция вида fn(name, val). name = null - подписаться на все
+// подписаться, функция вида fn(name/array, val). name = null - подписаться на все
 subscribe(name, fn);
 
 // получить снимок всех или выбранных значений
@@ -267,6 +275,13 @@ EL.update(btn, {
 
 ```js
 state.subscribe('foo', (key, val) => console.log(key, val));
+```
+
+`bind` возвращает некий системный объект для привязки, через него можно взаимодействовать напрямую через `set`/`get`:
+
+```js
+const bind = state.bind('name');
+bind.set('foo');
 ```
 
 ## SVG
@@ -678,6 +693,39 @@ makeShadow('div', {
     ]
 },
     '.myclass{color:red;}'
+);
+```
+
+### node
+```js
+node('button', { text: 'Click' });
+
+node({ class: 'card', text: 'Hello' });
+
+node({ class: 'card' },
+    node('h2', { text: 'Title' }),
+    node('p', { text: 'Description' }),
+    node('button', { text: 'OK' }),
+);
+
+node({ class: 'container' },
+    node({ class: 'header' },
+        node('h2', { text: 'Settings' }),
+        node('button', { text: 'Close', onClick: close }),
+    ),
+    node({ class: 'content' },
+        node('p', { text: 'Some text' }),
+    ),
+);
+
+node({ class: 'list' }, [
+    { text: 'First' },
+    { text: 'Second' },
+    { text: 'Third' },
+]);
+
+node('ul', null,
+    ['Apple', 'Orange', 'Banana'].map(text => node('li', { text })),
 );
 ```
 
